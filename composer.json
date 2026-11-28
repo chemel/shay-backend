@@ -7,8 +7,8 @@
         "php": ">=8.2",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "api-platform/doctrine-orm": "^4.4.8",
-        "api-platform/symfony": "^4.4.8",
+        "api-platform/doctrine-orm": "^4.4.10",
+        "api-platform/symfony": "^4.4.10",
         "doctrine/dbal": "^3.10.7",
         "doctrine/doctrine-bundle": "^2.19.4",
         "doctrine/doctrine-migrations-bundle": "^3.7.1",
@@ -16,7 +16,7 @@
         "lexik/jwt-authentication-bundle": "^3.2",
         "nelmio/cors-bundle": "^2.6.1",
         "phpdocumentor/reflection-docblock": "^5.6.7",
-        "phpstan/phpdoc-parser": "^2.4.1",
+        "phpstan/phpdoc-parser": "^2.5.1",
         "simplepie/simplepie": "^1.9",
         "symfony/asset": "7.4.*",
         "symfony/console": "7.4.*",
@@ -86,7 +86,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.3.1",
-        "friendsofphp/php-cs-fixer": "^3.95.30",
+        "friendsofphp/php-cs-fixer": "^3.95.32",
         "symfony/maker-bundle": "^1.68.0",
         "symfony/stopwatch": "7.4.*",
         "symfony/web-profiler-bundle": "7.4.*"
