@@ -83,6 +83,24 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
+     * Counts the unread entries of a specific feed.
+     *
+     * @param Feed $feed The feed to count the unread entries of
+     *
+     * @return int The number of unread entries
+     */
+    public function countUnreads(Feed $feed): int
+    {
+        return (int) $this->createQueryBuilder('e')
+            ->select('COUNT(e.id)')
+            ->where('e.feed = :feed AND e.readed = :readed')
+            ->setParameter('feed', $feed->getId(), 'uuid')
+            ->setParameter('readed', false)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Purges old entries from a feed based on its purge date.
      *
      * @param Feed $feed The feed to purge entries from
