@@ -61,4 +61,17 @@ class CategoryRepository extends ServiceEntityRepository
             $this->_em->flush();
         }
     }
+
+    /**
+     * Counts the total number of categories in the database.
+     *
+     * @return int The total number of categories
+     */
+    public function countCategories(): int
+    {
+        return $this->createQueryBuilder('c')
+            ->select('COUNT(c.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

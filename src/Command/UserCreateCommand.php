@@ -2,15 +2,13 @@
 
 namespace App\Command;
 
-use App\Entity\User;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\UserService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * Command to create a new user in the system.
@@ -27,12 +25,10 @@ class UserCreateCommand extends Command
     /**
      * Command constructor.
      *
-     * @param EntityManagerInterface      $em             The Doctrine entity manager
-     * @param UserPasswordHasherInterface $passwordHasher The password hasher service
+     * @param UserService $userService The user service
      */
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly UserService $userService,
     ) {
         parent::__construct();
     }
@@ -48,8 +44,8 @@ class UserCreateCommand extends Command
     /**
      * Executes the command.
      *
-     * Prompts for username and password, creates a new user,
-     * hashes the password and saves the user to the database
+     * Prompts for username and password, then creates the user
+     * through the UserService (password hashing and persistence)
      *
      * @param InputInterface  $input  The command input
      * @param OutputInterface $output The command output
@@ -68,22 +64,9 @@ class UserCreateCommand extends Command
         $passwordQuestion = $this->createPasswordQuestion();
         $plaintextPassword = $io->askQuestion($passwordQuestion);
 
-        // Create the User
-        $user = new User();
-        $user->setUsername($username);
+        $this->userService->createUser($username, $plaintextPassword);
 
-        // Hash the password
-        $hashedPassword = $this->passwordHasher->hashPassword(
-            $user,
-            $plaintextPassword
-        );
-        $user->setPassword($hashedPassword);
-
-        // Save the User
-        $this->em->persist($user);
-        $this->em->flush();
-
-        $io->success('The user has been created !');
+        $io->success("User \"$username\" has been created.");
 
         return Command::SUCCESS;
     }
@@ -104,7 +87,7 @@ class UserCreateCommand extends Command
 
         return $passwordQuestion->setValidator(function ($value) {
             if ('' === trim($value)) {
-                throw new InvalidArgumentException('The password must not be empty.');
+                throw new \InvalidArgumentException('The password must not be empty.');
             }
 
             return $value;
