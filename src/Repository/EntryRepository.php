@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Category;
 use App\Entity\Entry;
 use App\Entity\Feed;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -95,6 +96,25 @@ class EntryRepository extends ServiceEntityRepository
             ->select('COUNT(e.id)')
             ->where('e.feed = :feed AND e.readed = :readed')
             ->setParameter('feed', $feed->getId(), 'uuid')
+            ->setParameter('readed', false)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Counts the unread entries of all the feeds of a specific category.
+     *
+     * @param Category $category The category to count the unread entries of
+     *
+     * @return int The number of unread entries
+     */
+    public function countUnreadsByCategory(Category $category): int
+    {
+        return (int) $this->createQueryBuilder('e')
+            ->select('COUNT(e.id)')
+            ->innerJoin('e.feed', 'f')
+            ->where('f.category = :category AND e.readed = :readed')
+            ->setParameter('category', $category->getId(), 'uuid')
             ->setParameter('readed', false)
             ->getQuery()
             ->getSingleScalarResult();
