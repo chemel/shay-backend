@@ -32,4 +32,15 @@ class UserService
 
         return $user;
     }
+
+    public function changePassword(User $user, string $plaintextPassword): void
+    {
+        $hashedPassword = $this->passwordHasher->hashPassword(
+            $user,
+            $plaintextPassword
+        );
+        $user->setPassword($hashedPassword);
+
+        $this->em->flush();
+    }
 }
