@@ -146,6 +146,35 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
+     * Updates the read status of all the entries of the feeds of several categories.
+     *
+     * @param string[] $categoryIds The unique identifiers of the categories
+     * @param bool     $readed      The read status to apply
+     *
+     * @return int The number of updated entries
+     */
+    public function updateReadedByCategories(array $categoryIds, bool $readed = true): int
+    {
+        if ([] === $categoryIds) {
+            return 0;
+        }
+
+        $feeds = $this->getEntityManager()->createQueryBuilder()
+            ->select('f.id')
+            ->from(Feed::class, 'f')
+            ->where('f.category IN (:categoryIds)');
+
+        return (int) $this->createQueryBuilder('e')
+            ->update()
+            ->set('e.readed', ':readed')
+            ->where(sprintf('e.feed IN (%s)', $feeds->getDQL()))
+            ->setParameter('readed', $readed)
+            ->setParameter('categoryIds', $categoryIds, ArrayParameterType::STRING)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
      * Purges old entries from a feed based on its purge date.
      *
      * @param Feed $feed The feed to purge entries from
