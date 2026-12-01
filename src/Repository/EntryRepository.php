@@ -146,6 +146,30 @@ class EntryRepository extends ServiceEntityRepository
     }
 
     /**
+     * Updates the read status of all the entries of several feeds.
+     *
+     * @param string[] $feedIds The unique identifiers of the feeds
+     * @param bool     $readed  The read status to apply
+     *
+     * @return int The number of updated entries
+     */
+    public function updateReadedByFeeds(array $feedIds, bool $readed = true): int
+    {
+        if ([] === $feedIds) {
+            return 0;
+        }
+
+        return (int) $this->createQueryBuilder('e')
+            ->update()
+            ->set('e.readed', ':readed')
+            ->where('e.feed IN (:feedIds)')
+            ->setParameter('readed', $readed)
+            ->setParameter('feedIds', $feedIds, ArrayParameterType::STRING)
+            ->getQuery()
+            ->execute();
+    }
+
+    /**
      * Updates the read status of all the entries of the feeds of several categories.
      *
      * @param string[] $categoryIds The unique identifiers of the categories
