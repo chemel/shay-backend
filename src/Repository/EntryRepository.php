@@ -6,6 +6,7 @@ use App\Entity\Category;
 use App\Entity\Entry;
 use App\Entity\Feed;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMException;
 use Doctrine\Persistence\ManagerRegistry;
@@ -118,6 +119,30 @@ class EntryRepository extends ServiceEntityRepository
             ->setParameter('readed', false)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * Updates the read status of several entries at once.
+     *
+     * @param string[] $ids    The unique identifiers of the entries to update
+     * @param bool     $readed The read status to apply
+     *
+     * @return int The number of updated entries
+     */
+    public function updateReaded(array $ids, bool $readed = true): int
+    {
+        if ([] === $ids) {
+            return 0;
+        }
+
+        return (int) $this->createQueryBuilder('e')
+            ->update()
+            ->set('e.readed', ':readed')
+            ->where('e.id IN (:ids)')
+            ->setParameter('readed', $readed)
+            ->setParameter('ids', $ids, ArrayParameterType::STRING)
+            ->getQuery()
+            ->execute();
     }
 
     /**
