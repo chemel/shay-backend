@@ -1,6 +1,6 @@
 <div align="center">
 
-# 📰 Shay — Backend
+# Shay — Backend
 
 **A fast, self-hosted RSS news reader API built with Symfony & API Platform.**
 
